@@ -1,0 +1,459 @@
+import random
+import pygame
+import tkinter as tk
+import math
+ 
+def show_text(event=None):
+    global number
+    value = entry.get().strip()  # Παίρνει το κείμενο και αφαιρεί κενά
+    if value.isdigit() and int(value) > 0:
+        number = int(value)
+        
+        root.destroy()  # Κλείνει το παράθυρο αν είναι έγκυρο
+    else:
+         
+        warning_label.config(text="⚠️ Invalid number", fg="red")
+
+   
+
+root = tk.Tk()
+root.title("Text Box Example")
+root.geometry("300x150")
+
+label = tk.Label(root, text="Deposit :")
+label.pack(pady=5)
+
+entry = tk.Entry(root, width=30)  # Δημιουργεί text box
+entry.pack(pady=5)
+
+button = tk.Button(root, text="Submit", command=show_text)
+button.pack(pady=5)
+
+warning_label = tk.Label(root, text="", fg="red")
+warning_label.pack(pady=5)
+entry.bind("<Return>", show_text)
+root.mainloop()
+pygame.init()
+WHITE = (255, 255, 255)
+GRAY = (100, 100, 100)
+BLACK = (0, 0, 0)
+RED= (255, 0, 0)
+BLUE = (0, 120, 255)
+(width, height) = (700, 600)
+current_screen = "welcome"
+screen = pygame.display.set_mode((width, height))
+font = pygame.font.Font(None, 74)  
+pont = pygame.font.Font(None, 34)   
+lont = pygame.font.Font(None, 28)
+
+button_rect = pygame.Rect(250, 515, 200, 50)  # x, y, width, height  
+button_text = font.render("PLAY", True, WHITE)
+text_rectb = button_text.get_rect(center=button_rect.center)
+text = font.render("Welcome ", True, (235, 155, 30))
+text_rect = text.get_rect(center=(240, height/2 - 100))
+background = pygame.image.load("tom.jpeg")
+background = pygame.transform.smoothscale(background, (width, height)) 
+
+button1_rect = pygame.Rect(0, 50, 120, 50)  # x, y, width, height
+button1_text = font.render("SPIN", True, WHITE)
+text1_rect = button1_text.get_rect(center=button1_rect.center)
+background1 = pygame.image.load("slotim.png")
+background1 = pygame.transform.smoothscale(background1, (width, height))
+
+button2_rect = pygame.Rect(0, 120, 55, 40)  # x, y, width, height  
+button2_text = pont.render("0.20", True, WHITE)
+text2_rect = button2_text.get_rect(center=button2_rect.center)
+button3_rect = pygame.Rect(0, 180, 55, 40)  # x, y, width, height  
+button3_text = pont.render("0.50", True, WHITE)
+text3_rect = button3_text.get_rect(center=button3_rect.center)
+button4_rect = pygame.Rect(0, 240, 55, 40)  # x, y, width, height  
+button4_text = pont.render("1.00", True, WHITE)
+text4_rect = button4_text.get_rect(center=button4_rect.center)
+
+button5_rect = pygame.Rect(0, 300, 120, 40)  # x, y, width, height  
+button5_text = lont.render("auto play", True, WHITE)
+text5_rect = button5_text.get_rect(center=button5_rect.center)
+
+
+
+paok = pygame.image.load("paok.jpg").convert_alpha()
+paok = pygame.transform.smoothscale(paok, (140, 168))
+real = pygame.image.load("real.jpg").convert_alpha()
+real = pygame.transform.smoothscale(real, (140, 168))
+manu = pygame.image.load("manu.png").convert_alpha()
+manu = pygame.transform.smoothscale(manu, (140, 168))
+bayern = pygame.image.load("bayern.png").convert_alpha()
+bayern = pygame.transform.smoothscale(bayern, (140, 168))
+
+symbols={
+    bayern:3,
+    real:4, 
+    manu:5,
+    paok:8
+} 
+list_symbols = []
+for symbol, weight in symbols.items():
+    for _ in range(weight):
+        list_symbols.append(symbol)
+    
+pygame.display.set_caption("My slots")
+     
+screen.blit(background, (0, 0))
+screen.blit(text, text_rect)
+    
+pygame.draw.rect(screen, GRAY, button_rect)
+screen.blit(button_text, text_rectb)
+pygame.display.flip()               
+
+bol= False
+def win(reel1, reel2, reel3,bet,number,pin,pin1,pin2):
+    for i in range(3):
+     if reel1[i] == reel2[i] == reel3[i]:
+        number+= 3 * bet
+        if i==0:
+         pin=1
+        elif i==1:
+         pin1=1
+        elif i==2:
+         pin2=1
+        return True,number,pin,pin1,pin2
+    return False,number ,pin,pin1,pin2
+bol1= False
+def win1(reel1, reel2, reel3,bet,number):
+     if reel1[1] == reel2[1] == reel3[1]:
+        if reel1[2] == reel2[2] == reel3[2]:
+           if reel1[0] == reel2[0] == reel3[0]:
+                  number+= 3 * bet *10
+                  return True,number  
+     return False,number  
+def between(x, low, high,y,low1, high1  ):
+      return low <= x <= high and low1 <= y <= high1
+bet= 0.0
+show_options= False    
+ap=[]
+for i in range(3):
+    ap.append(False)
+auto_plays= 0
+stop= False
+spinner_angle = 0
+loading_duration = 5000  # 5 δευτερόλεπτα
+clock = pygame.time.Clock()
+def draw_spinner(center, radius, angle):
+    """Υπολογίζει και επιστρέφει τη θέση του spinner"""
+    end_x = center[0] + radius * math.cos(math.radians(angle))
+    end_y = center[1] + radius * math.sin(math.radians(angle))
+    return int(end_x), int(end_y)
+trail = []  # λίστα με τα τελευταία σημεία (ουρά)
+max_trail_length = 15  # μέγεθος ουράς
+
+spin_cooldown = 3500  # χρόνος ανά spin σε ms
+#pygame.time.wait(3500)
+def play():
+    global auto_plays, number, bet , stop, spinner_angle, trail
+    if auto_plays >0:
+                 pl=auto_plays
+                 stop=True
+    else:
+                    pl=1
+    while pl>0:
+                 pl-=1     
+                 auto_plays=0
+                 if bet != 0.0 and number-bet >= 0:
+                        current_time = pygame.time.get_ticks()
+                        last_spin_time = pygame.time.get_ticks()
+                        screen.blit(background1, (0, 0))
+                        pygame.draw.rect(screen, RED, button1_rect)
+                        screen.blit(button1_text, text1_rect)
+                        pygame.draw.rect(screen, BLUE, button5_rect)
+                        screen.blit(button5_text, text5_rect) 
+
+                        if bet == 0.2:
+                            pygame.draw.rect(screen, RED, button3_rect)
+                            screen.blit(button3_text, text3_rect)
+                            pygame.draw.rect(screen, RED, button4_rect)
+                            screen.blit(button4_text, text4_rect) 
+                            pygame.draw.rect(screen, BLACK, button2_rect)
+                            screen.blit(button2_text, text2_rect)
+                        elif bet == 0.5:    
+                            pygame.draw.rect(screen, RED, button2_rect)
+                            screen.blit(button2_text, text2_rect)
+                            pygame.draw.rect(screen, RED, button4_rect)
+                            screen.blit(button4_text, text4_rect) 
+                            pygame.draw.rect(screen, BLACK, button3_rect)
+                            screen.blit(button3_text, text3_rect)
+                        elif bet == 1.0:
+                            pygame.draw.rect(screen, RED, button2_rect)
+                            screen.blit(button2_text, text2_rect)
+                            pygame.draw.rect(screen, RED, button3_rect)
+                            screen.blit(button3_text, text3_rect) 
+                            pygame.draw.rect(screen, BLACK, button4_rect)
+                            screen.blit(button4_text, text4_rect)
+                        number-=bet
+                        bol= False
+                        bol1= False
+                        pin=0
+                        pin1=0
+                        pin2=0
+                        reel1=[]
+                        reel2=[]
+                        reel3=[]
+                        for i in range(3):
+                         symbol = random.choice(list_symbols)
+                         reel1.append(symbol)
+                         symbol1 = random.choice(list_symbols)
+                         reel2.append(symbol1)    
+                         symbol2 = random.choice(list_symbols)                        
+                         reel3.append(symbol2)
+                         print(f"Reels: {reel1[i]} | {reel2[i]} | {reel3[i]}")
+                         print
+                        #124,308,474
+                         if i == 0:
+                          y = 40
+                         elif i == 1:
+                            y = 220
+                         elif i == 2:
+                            y = 390
+                         x = 132
+                         x1 = 280
+                         x2 = 428
+                         if reel1[i] == paok:
+                          screen.blit(paok, (x, y))
+                         elif reel1[i] == real:
+                          screen.blit(real, (x, y))
+                         elif reel1[i] == manu:
+                          screen.blit(manu, (x, y))
+                         elif reel1[i] == bayern:
+                          screen.blit(bayern, (x, y))
+                          
+                         if reel2[i] == paok:
+                          screen.blit(paok, (x1, y))
+                         elif reel2[i] == real:
+                          screen.blit(real, (x1, y))
+                         elif reel2[i] == manu:
+                          screen.blit(manu, (x1, y))
+                         elif reel2[i] == bayern:
+                          screen.blit(bayern, (x1, y))
+                         
+                         if reel3[i] == paok:
+                           screen.blit(paok, (x2, y))
+                         elif reel3[i] == real:
+                          screen.blit(real, (x2, y))
+                         elif reel3[i] == manu:
+                          screen.blit(manu, (x2, y))
+                         elif reel3[i] == bayern:
+                          screen.blit(bayern, (x2, y))
+                        pin,pin1,pin2=0,0,0
+                        bol,number,pin,pin1,pin2=win(reel1, reel2, reel3,bet,number,pin,pin1,pin2)
+                        bol1,number=win1(reel1, reel2, reel3,bet,number)
+                        if bol:
+                                textw = font.render("Win ", True, (WHITE),(BLACK))
+                                if bol1:
+                                    textw = font.render("BIG WINN!!! ", True, (WHITE),(BLACK))
+                                screen.blit(textw, (583, 50))
+                                if pin==1:
+                                 pygame.draw.line(screen, RED, (132, 124), (568, 124), 5)
+                                if pin1==1:
+                                 pygame.draw.line(screen, RED, (132, 308), (568, 308), 5)
+                                if pin2==1:
+                                 pygame.draw.line(screen, RED, (132, 474), (568, 474), 5)
+                        balance = lont.render(f"Bal: {number:.2f}$", True, (WHITE),(BLACK))
+                        screen.blit(balance, (583, 100))
+                        pygame.display.flip()
+
+                        if pl==0:
+                         stop= False
+                        if stop:
+                             while current_time - last_spin_time < spin_cooldown:
+                                  
+                                  clock.tick(30)
+
+                                  current_time = pygame.time.get_ticks()
+                                  ap_rect = pygame.Rect(0, 300, 120, 40)  # x, y, width, height  
+                                  pygame.draw.rect(screen, BLUE, ap_rect)
+                                   
+                                  point = draw_spinner((ap_rect.centerx, ap_rect.centery + 5), 10, spinner_angle)
+                                  trail.append(point)
+                                  if len(trail) > max_trail_length:
+                                   trail.pop(0)
+        
+                                                # Σχεδίαση ουράς (όσο πιο παλιό σημείο, τόσο πιο αχνό)
+                                  for i, pos in enumerate(trail):
+                                        alpha = int(255 * (i + 1) / max_trail_length)
+                                        surf = pygame.Surface((10, 10), pygame.SRCALPHA)
+                                        pygame.draw.circle(surf, (0, 0, 0, alpha), (5, 5), 4)
+                                        screen.blit(surf, (pos[0] - 5, pos[1] - 5))
+        
+                                                # Ενεργό σημείο (τρέχουσα θέση)
+                                  pygame.draw.circle(screen, BLACK, point, 5)
+        
+                                  spinner_angle += 15  # περιστροφή
+                                   
+                                                # Έλεγχος χρόνου
+                                  ox=1
+                                 
+                                  pygame.display.flip() 
+                                  for event in pygame.event.get():
+                                     if event.type == pygame.MOUSEBUTTONDOWN:
+                                      if event.type == pygame.QUIT:
+                                        ox=0
+                                        running = False 
+                                      if button5_rect.collidepoint(event.pos):
+                                         stop= False
+                                         pl=0
+                                         auto_plays=0
+                                         ox=0
+                                         pygame.draw.rect(screen, BLUE, button5_rect)
+                                         screen.blit(button5_text, text5_rect) 
+                                         break
+                                  if ox==0:
+                                   break
+
+running = True
+while running:
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False 
+        if event.type == pygame.KEYDOWN and current_screen == "slot":
+            if event.key == pygame.K_SPACE:
+                play()
+
+        if event.type == pygame.MOUSEMOTION and current_screen == "slot":
+            if between(event.pos[0], 0, 55, event.pos[1], 120, 160):
+                    pygame.draw.rect(screen, BLACK, button2_rect)
+                    screen.blit(button2_text, text2_rect)
+            elif bet!=0.2:
+             pygame.draw.rect(screen, RED, button2_rect)
+             screen.blit(button2_text, text2_rect)
+            if between(event.pos[0], 0, 55, event.pos[1], 180, 220):
+                    pygame.draw.rect(screen, BLACK, button3_rect)
+                    screen.blit(button3_text, text3_rect)
+            elif bet!=0.5:
+             pygame.draw.rect(screen, RED, button3_rect)
+             screen.blit(button3_text, text3_rect)
+            if between(event.pos[0], 0, 55, event.pos[1], 240, 280):
+                    pygame.draw.rect(screen, BLACK, button4_rect)
+                    screen.blit(button4_text, text4_rect)
+            elif bet!=1.0:
+             pygame.draw.rect(screen, RED, button4_rect)
+             screen.blit(button4_text, text4_rect)
+            if between(event.pos[0], 0, 120, event.pos[1], 50, 100):
+                    pygame.draw.rect(screen, BLACK, button1_rect)
+                    screen.blit(button1_text, text1_rect)
+            pygame.draw.rect(screen, BLUE, button5_rect)
+            screen.blit(button5_text, text5_rect) 
+            pygame.draw.rect(screen, RED, button1_rect)
+            screen.blit(button1_text, text1_rect)
+            balance = lont.render(f"Bal: {number:.2f}$", True, (WHITE),(BLACK))
+            screen.blit(balance, (583, 100))
+            pygame.display.flip()    
+
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if button_rect.collidepoint(event.pos): 
+                if event.button == 1:
+                   if current_screen == "welcome" and button_rect.collidepoint(event.pos):
+                     current_screen = "slot"
+                     screen.blit(background1, (0, 0))
+                     pygame.draw.rect(screen, RED, button1_rect)
+                     screen.blit(button1_text, text1_rect)
+                     pygame.draw.rect(screen, RED, button2_rect)
+                     screen.blit(button2_text, text2_rect)
+                     pygame.draw.rect(screen, RED, button3_rect)
+                     screen.blit(button3_text, text3_rect) 
+                     pygame.draw.rect(screen, RED, button4_rect)
+                     screen.blit(button4_text, text4_rect) 
+                     pygame.draw.rect(screen, BLUE, button5_rect)
+                     screen.blit(button5_text, text5_rect) 
+                     balance = lont.render(f"Bal: {number:.2f}$", True, (WHITE),(BLACK))
+                     screen.blit(balance, (583, 100))
+                     pygame.display.flip()
+                     bol= False
+                     bol1= False
+
+
+            if button1_rect.collidepoint(event.pos):
+                 play()
+                
+                             
+                               
+
+                             
+            if button2_rect.collidepoint(event.pos):
+                       bet=0.2 
+                       pygame.draw.rect(screen, BLACK, button2_rect)
+                       screen.blit(button2_text, text2_rect)
+                       pygame.draw.rect(screen, RED, button3_rect)
+                       screen.blit(button3_text, text3_rect)
+                       pygame.draw.rect(screen, RED, button4_rect)
+                       screen.blit(button4_text, text4_rect)
+                       balance = lont.render(f"Bal: {number:.2f}$", True, (WHITE),(BLACK))
+                       screen.blit(balance, (583, 100))
+                       pygame.display.flip()
+            elif button3_rect.collidepoint(event.pos):
+                       bet=0.5 
+                       pygame.draw.rect(screen, BLACK, button3_rect)
+                       screen.blit(button3_text, text3_rect)
+                       pygame.draw.rect(screen, RED, button2_rect)
+                       screen.blit(button2_text, text2_rect)
+                       pygame.draw.rect(screen, RED, button4_rect)
+                       screen.blit(button4_text, text4_rect)
+                       balance = lont.render(f"Bal: {number:.2f}$", True, (WHITE),(BLACK))
+                       screen.blit(balance, (583, 100))
+                       pygame.display.flip()
+            elif button4_rect.collidepoint(event.pos):
+                       bet=1.0 
+                       pygame.draw.rect(screen, BLACK, button4_rect)
+                       screen.blit(button4_text, text4_rect)
+                       pygame.draw.rect(screen, RED, button2_rect)
+                       screen.blit(button2_text, text2_rect)
+                       pygame.draw.rect(screen, RED, button3_rect)
+                       screen.blit(button3_text, text3_rect)
+                       balance = lont.render(f"Bal: {number:.2f}$", True, (WHITE),(BLACK))
+                       screen.blit(balance, (583, 100))
+                       pygame.display.flip()
+            if button5_rect.collidepoint(event.pos):
+
+              options = ["5", "10", "50"]
+               
+              y=340
+              btext=[]
+              trect=[]
+              rect=[]
+              show_options= True    
+              pl=0
+              for opt in options:   
+                rects= pygame.Rect(40, y, 40, 40)
+                rect.append(rects) 
+                btexts= pont.render(opt, True, WHITE)
+                btext.append(btexts)
+                trects= btexts.get_rect(center=rects.center)
+                trect.append(trects)
+                pygame.draw.rect(screen, BLACK, rects)
+                screen.blit(btexts,trects)
+                y += 40
+                pl+=1
+              pygame.display.flip()
+            if show_options:
+             
+             for i in range(len(rect)):
+              
+                if rect[i].collidepoint(event.pos):
+                     ap[i]=True
+                     for k in range(len(rect)):
+                      if not ap[k]:
+                       pygame.draw.rect(screen, BLACK, rect[i])
+                       screen.blit(btext[k],trect[k])
+                     btextsr= pont.render(options[i], True, RED)
+                     screen.blit(btextsr,trect[i])
+                     auto_plays= int(options[i])
+                     print(f"Auto plays selected: {auto_plays}")
+                     ap[i]= False
+                     pygame.display.flip()   
+              
+
+
+                
+
+
+
+pygame.quit()
